@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 屯門區小學 STEAM 航空比賽 - 航空常識問答比賽</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), 
+                        url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+        }
+
+        /* 16:9 容器 */
+        .app-container {
+            width: 95vw;
+            max-width: 900px;
+            aspect-ratio: 16 / 9;
+            position: relative;
+        }
+
+        /* 首頁樣式 */
+        .home-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(240, 247, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            transition: all 0.5s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            padding: 2rem 3rem;
+        }
+
+        .home-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.1);
+        }
+
+        /* Flash Card 核心樣式 */
+        .card-container {
+            perspective: 1500px;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            background: #f0f7ff;
+            border: 1px solid rgba(186, 230, 253, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: #e0f2fe;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        #questionText {
+            font-size: 1.85rem;
+            line-height: 1.3;
+            margin-bottom: 1.5rem;
+            color: #0c4a6e;
+            font-weight: 800;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-top: auto;
+        }
+
+        .option-item {
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px solid #bae6fd;
+            border-radius: 16px;
+            padding: 0.9rem 1.25rem;
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0369a1;
+        }
+
+        .option-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #0ea5e9;
+            color: white;
+            border-radius: 8px;
+            margin-right: 12px;
+            font-weight: 900;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        #answerText {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #075985;
+            padding: 0 2rem;
+            word-break: keep-all;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 15px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .start-btn {
+            background: #0ea5e9;
+            color: white;
+            padding: 1.5rem 4rem;
+            border-radius: 20px;
+            font-size: 2.2rem;
+            font-weight: 900;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.5);
+            margin-top: 1rem;
+        }
+
+        .start-btn:hover {
+            background: #0284c7;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -10px rgba(14, 165, 233, 0.6);
+        }
+
+        .hint-text {
+            margin-top: 1.5rem;
+            color: #0ea5e9;
+            font-size: 0.9rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+<audio id="bgAudio" loop>
+    <source src="https://www.soundjay.com/transportation/sounds/airplane-cabin-1.mp3" type="audio/mpeg">
+</audio>
+
+<div class="flex flex-col items-center gap-8">
+    <div class="app-container">
+        <!-- 首頁畫面 -->
+        <div id="homeScreen" class="home-screen">
+            <div class="mb-4 p-6 bg-white rounded-full shadow-lg border-4 border-sky-100">
+                <i class="fa-solid fa-plane-up text-sky-500 text-6xl"></i>
+            </div>
+            <h4 class="text-sky-600 font-bold tracking-[0.4em] text-lg mb-1">Aviation Knowledge</h4>
+            <h1 class="text-sky-900 text-4xl md:text-5xl font-black mb-6 leading-tight">
+                2026 屯門區小學 STEAM 航空比賽<br>
+                <span class="text-3xl md:text-4xl text-sky-700">航空常識問答比賽</span>
+            </h1>
+            <button onclick="startApp()" class="start-btn">
+                開始 <i class="fa-solid fa-circle-play ml-2"></i>
+            </button>
+            <p class="mt-6 text-sky-400 font-bold tracking-widest text-lg">新會商會中學</p>
+        </div>
+
+        <!-- Flash Card 內容 -->
+        <div id="cardArea" class="card-container" onclick="flipCard()">
+            <div id="cardInner" class="card-inner">
+                <!-- 正面 -->
+                <div class="card-face card-front">
+                    <div class="flex justify-between items-center mb-6">
+                        <span id="counter" class="font-black bg-sky-200 text-sky-800 px-4 py-2 rounded-full text-lg tracking-tighter">CARD 1/20</span>
+                        <i class="fa-solid fa-plane-departure text-sky-400 text-3xl opacity-60"></i>
+                    </div>
+                    <h2 id="questionText">
+                        <!-- 題目 -->
+                    </h2>
+                    <div id="optionsList" class="options-grid">
+                        <!-- 選項 -->
+                    </div>
+                    <div class="hint-text text-center">點擊翻轉查看答案 <i class="fa-solid fa-rotate ml-2"></i></div>
+                </div>
+
+                <!-- 背面 -->
+                <div class="card-face card-back">
+                    <div class="p-10 bg-white/90 rounded-full mb-8 shadow-lg border-4 border-sky-200">
+                        <i class="fa-solid fa-lightbulb text-amber-500 text-7xl"></i>
+                    </div>
+                    <h3 class="text-sky-600 font-black uppercase tracking-[0.3em] text-lg mb-4">正確答案</h3>
+                    <div id="answerText">
+                        <!-- 答案 -->
+                    </div>
+                    <div class="hint-text">點擊回到題目 <i class="fa-solid fa-rotate ml-2"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 控制項 (初始隱藏) -->
+    <div id="controls" class="flex items-center gap-8 opacity-0 pointer-events-none transition-opacity duration-500">
+        <button id="soundToggle" onclick="event.stopPropagation(); toggleSound();" class="w-14 h-14 rounded-full bg-white/10 text-white hover:bg-white/25 transition backdrop-blur-md border-2 border-white/30 text-xl">
+            <i id="soundIcon" class="fa-solid fa-volume-xmark"></i>
+        </button>
+        
+        <div class="flex gap-4">
+            <button id="prevBtn" onclick="event.stopPropagation(); changeCard(-1)" class="nav-btn flex items-center">
+                <i class="fa-solid fa-chevron-left mr-3"></i> 上一張
+            </button>
+            <button id="nextBtn" onclick="event.stopPropagation(); changeCard(1)" class="nav-btn flex items-center">
+                下一張 <i class="fa-solid fa-chevron-right ml-3"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dataSet = [
+        { q: "香港國際機場的 ICAO 機場代碼是什麼？", o: ["HKG", "VHHH", "HKIA", "CXHK"], a: "VHHH" },
+        { q: "「跑道 07L」中的「07」代表什麼？", o: ["跑道長度", "跑道寬度", "跑道的方向", "跑道的高度"], a: "跑道的方向" },
+        { q: "A320 和 B737 主要用於哪一類飛行？", o: ["超長程洲際航線", "短至中程航線", "僅用於貨運", "只在軍隊使用"], a: "短至中程航線" },
+        { q: "下列哪一種飛機屬於中國研發的幹線客機？", o: ["B747", "C919", "A380", "B737"], a: "C919" },
+        { q: "A350 與 B787 其中一個省油關鍵是什麼？", o: ["使用輪胎發電", "使用大量複合材料減重", "完全不用燃料", "只在高空滑翔"], a: "使用大量複合材料減重" },
+        { q: "飛機要產生升力，需要哪一個機翼部分的設計？", o: ["平坦的上表面", "特殊翼型使上方氣流更快", "圓形機翼", "三角機翼尾端"], a: "特殊翼型使上方氣流更快" },
+        { q: "控制飛機俯仰（Pitch）的主要操縱面是？", o: ["副翼（Aileron）", "升降舵（Elevator）", "方向舵（Rudder）", "襟翼（Flap）"], a: "升降舵（Elevator）" },
+        { q: "飛機速度常用的單位是什麼？", o: ["公里/小時（km/h）", "英里/小時（mph）", "節（knots）", "公尺/秒（m/s）"], a: "節（knots）" },
+        { q: "「垂直速度表」用來顯示什麼？", o: ["飛機水平方向速度", "飛機爬升或下降速率（英尺/分鐘）", "飛機轉彎角度", "飛機油耗量"], a: "飛機爬升或下降速率（英尺/分鐘）" },
+        { q: "航空用語中，「A」通常讀作哪一個單字？", o: ["Apple", "Able", "Alpha", "Air"], a: "Alpha" },
+        { q: "應答機代碼「7600」代表什麼情況？", o: ["劫機", "一般緊急", "無線電通訊失效", "油量不足"], a: "無線電通訊失效" },
+        { q: "「風切變（Windshear）」可能帶來什麼影響？", o: ["使飛機更省油", "造成飛機突然失速或高度急變", "讓天空變藍", "增加乘客行李重量"], a: "造成飛機突然失速或高度急變" },
+        { q: "飛行員在起飛前閱讀 METAR 與 TAF 的主要原因是什麼？", o: ["決定要帶多少乘客", "了解天氣狀況", "決定機上電影內容", "確定免稅品種類"], a: "了解天氣狀況" },
+        { q: "在航空中應用「人工智慧（AI）」的主要目的是什麼？", o: ["讓飛機變得更輕", "提高安全、效率與準確性", "只為了好玩", "把飛行員全部取代"], a: "提高安全、效率與準確性" },
+        { q: "使用 AI 系統時，人類在航空安全上仍然需要做什麼？", o: ["完全不理會 AI", "只聽 AI，不用思考", "監察、核對建議並決定", "關掉所有安全規則"], a: "監察、核對建議並決定" },
+        { q: "「卡門線（Kármán Line）」大約位於地球上空多少高度，被視為太空的開始？", o: ["10 公里", "50 公里", "100 公里", "500 公里"], a: "100 公里" },
+        { q: "下列哪一個是中國的太空機構？", o: ["NASA", "ESA", "JAXA", "CNSA"], a: "CNSA" },
+        { q: "Blue Origin 和 SpaceX 的共同目標之一是什麼？", o: ["火箭一次性丟棄", "研發可重複使用火箭", "只做飛機餐", "研究玩具飛機"], a: "研發可重複使用火箭" },
+        { q: "使用 永續航空燃料 (SAF) 的主要目的之一是？", o: ["讓飛機更靜", "不需要引擎", "減少碳排放", "讓飛機變成藍色"], a: "減少碳排放" },
+        { q: "為什麼說 永續航空燃料 (SAF) 是「永續」的？", o: ["可以無限生產", "原料可再生，碳排較低", "永遠不會用完", "完全沒有任何排放"], a: "原料可再生，碳排較低" }
+    ];
+
+    let currentIndex = 0;
+    const cardInner = document.getElementById('cardInner');
+
+    function startApp() {
+        document.getElementById('homeScreen').classList.add('hidden');
+        document.getElementById('controls').classList.remove('opacity-0', 'pointer-events-none');
+        toggleSound();
+    }
+
+    function render() {
+        const item = dataSet[currentIndex];
+        const answerIndex = item.o.indexOf(item.a);
+        const answerLabel = String.fromCharCode(65 + answerIndex);
+        
+        cardInner.classList.remove('is-flipped');
+
+        setTimeout(() => {
+            document.getElementById('questionText').innerText = item.q;
+            document.getElementById('answerText').innerText = `${answerLabel}. ${item.a}`;
+            document.getElementById('counter').innerText = `CARD ${currentIndex + 1} / ${dataSet.length}`;
+            
+            const optionsHtml = item.o.map((opt, i) => {
+                const label = String.fromCharCode(65 + i);
+                return `<div class="option-item"><span class="option-label">${label}</span> ${opt}</div>`;
+            }).join('');
+            
+            document.getElementById('optionsList').innerHTML = optionsHtml;
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === dataSet.length - 1;
+        }, 150);
+    }
+
+    function flipCard() {
+        cardInner.classList.toggle('is-flipped');
+    }
+
+    function changeCard(step) {
+        currentIndex += step;
+        render();
+    }
+
+    function toggleSound() {
+        const audio = document.getElementById('bgAudio');
+        const icon = document.getElementById('soundIcon');
+        if (audio.paused) {
+            audio.play().catch(() => {});
+            icon.className = "fa-solid fa-volume-high";
+        } else {
+            audio.pause();
+            icon.className = "fa-solid fa-volume-xmark";
+        }
+    }
+
+    render();
+</script>
+
+</body>
+</html>

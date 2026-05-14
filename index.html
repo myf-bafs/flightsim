@@ -45,7 +45,7 @@
             transition: all 0.5s ease;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             text-align: center;
-            padding: 2rem 3rem;
+            padding: 1.5rem 2.5rem;
         }
 
         .home-screen.hidden {
@@ -172,13 +172,13 @@
         .start-btn {
             background: #0ea5e9;
             color: white;
-            padding: 1.5rem 4rem;
+            padding: 1rem 3rem;
             border-radius: 20px;
-            font-size: 2.2rem;
+            font-size: 1.8rem;
             font-weight: 900;
             transition: all 0.3s;
             box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.5);
-            margin-top: 1rem;
+            margin-top: 0.5rem;
         }
 
         .start-btn:hover {
@@ -196,6 +196,14 @@
             letter-spacing: 2px;
             opacity: 0.7;
         }
+
+        /* 規則清單專用樣式 */
+        .rules-container {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(186, 230, 253, 0.8);
+            border-radius: 16px;
+        }
     </style>
 </head>
 <body>
@@ -206,56 +214,73 @@
 
 <div class="flex flex-col items-center gap-8">
     <div class="app-container">
-        <!-- 首頁畫面 -->
         <div id="homeScreen" class="home-screen">
-            <div class="mb-4 p-6 bg-white rounded-full shadow-lg border-4 border-sky-100">
-                <i class="fa-solid fa-plane-up text-sky-500 text-6xl"></i>
+            <div class="mb-3 p-4 bg-white rounded-full shadow-md border-4 border-sky-100">
+                <i class="fa-solid fa-plane-up text-sky-500 text-4xl"></i>
             </div>
-            <h4 class="text-sky-600 font-bold tracking-[0.4em] text-lg mb-1">Aviation Knowledge</h4>
-            <h1 class="text-sky-900 text-4xl md:text-5xl font-black mb-6 leading-tight">
+            <h4 class="text-sky-600 font-bold tracking-[0.4em] text-sm md:text-base mb-1">Aviation Knowledge</h4>
+            <h1 class="text-sky-900 text-3xl md:text-4xl font-black mb-4 leading-tight">
                 2026 屯門區小學 STEAM 航空比賽<br>
-                <span class="text-3xl md:text-4xl text-sky-700">航空常識問答比賽</span>
+                <span class="text-2xl md:text-3xl text-sky-700">航空常識問答比賽</span>
             </h1>
+
+            <div class="rules-container p-4 md:p-5 text-left w-full max-w-3xl mb-4 shadow-sm">
+                <h3 class="text-sky-800 font-black text-lg mb-2 flex items-center">
+                    <i class="fa-solid fa-clipboard-list mr-2 text-sky-600"></i> 比賽規則
+                </h3>
+                <ul class="text-sky-800 space-y-2 text-[0.9rem] md:text-base font-semibold leading-relaxed">
+                    <li class="flex items-start">
+                        <i class="fa-solid fa-circle-check text-sky-500 mt-1 mr-3 text-sm"></i>
+                        <span>每個參賽組別有一部已連好 Wi-Fi 的 iPad，同學現在請檢查是否已進入 Kahoot 的版面，等候比賽編號。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa-solid fa-circle-check text-sky-500 mt-1 mr-3 text-sm"></i>
+                        <span>如同學在比賽期間遇到斷線情況，請立即舉手，我們的技術支援人員會盡快協助，而比賽會暫緩進行。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa-solid fa-circle-check text-sky-500 mt-1 mr-3 text-sm"></i>
+                        <span>同學在比賽期間應盡量保持安靜，以免影響其他參賽者作答。各位觀賽的來賓，請勿讀出答案或疑似答案及大聲喧嘩，初犯者主持會以黃牌警告，再犯者會每次扣 1000 分。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa-solid fa-circle-check text-sky-500 mt-1 mr-3 text-sm"></i>
+                        <span>參賽者如遇其他特殊情況，請先舉手示意，等待主持或老師協助。主辦單位保留比賽的最終決定權，參賽者不得異議。</span>
+                    </li>
+                </ul>
+            </div>
+
             <button onclick="startApp()" class="start-btn">
                 開始 <i class="fa-solid fa-circle-play ml-2"></i>
             </button>
-            <p class="mt-6 text-sky-400 font-bold tracking-widest text-lg">新會商會中學</p>
+            <p class="mt-4 text-sky-400 font-bold tracking-widest text-sm md:text-base">新會商會中學</p>
         </div>
 
-        <!-- Flash Card 內容 -->
         <div id="cardArea" class="card-container" onclick="flipCard()">
             <div id="cardInner" class="card-inner">
-                <!-- 正面 -->
                 <div class="card-face card-front">
                     <div class="flex justify-between items-center mb-6">
                         <span id="counter" class="font-black bg-sky-200 text-sky-800 px-4 py-2 rounded-full text-lg tracking-tighter">CARD 1/20</span>
                         <i class="fa-solid fa-plane-departure text-sky-400 text-3xl opacity-60"></i>
                     </div>
                     <h2 id="questionText">
-                        <!-- 題目 -->
-                    </h2>
+                        </h2>
                     <div id="optionsList" class="options-grid">
-                        <!-- 選項 -->
-                    </div>
+                        </div>
                     <div class="hint-text text-center">點擊翻轉查看答案 <i class="fa-solid fa-rotate ml-2"></i></div>
                 </div>
 
-                <!-- 背面 -->
                 <div class="card-face card-back">
                     <div class="p-10 bg-white/90 rounded-full mb-8 shadow-lg border-4 border-sky-200">
                         <i class="fa-solid fa-lightbulb text-amber-500 text-7xl"></i>
                     </div>
                     <h3 class="text-sky-600 font-black uppercase tracking-[0.3em] text-lg mb-4">正確答案</h3>
                     <div id="answerText">
-                        <!-- 答案 -->
-                    </div>
+                        </div>
                     <div class="hint-text">點擊回到題目 <i class="fa-solid fa-rotate ml-2"></i></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 控制項 (初始隱藏) -->
     <div id="controls" class="flex items-center gap-8 opacity-0 pointer-events-none transition-opacity duration-500">
         <button id="soundToggle" onclick="event.stopPropagation(); toggleSound();" class="w-14 h-14 rounded-full bg-white/10 text-white hover:bg-white/25 transition backdrop-blur-md border-2 border-white/30 text-xl">
             <i id="soundIcon" class="fa-solid fa-volume-xmark"></i>
